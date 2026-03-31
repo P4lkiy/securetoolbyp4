@@ -1,0 +1,14 @@
+from sqlalchemy import Column, Integer, String, Boolean, DateTime
+from sqlalchemy.sql import func
+from database import Base
+
+class User(Base):
+    __tablename__ = "users"
+    id = Column(Integer, primary_key=True, index=True)
+    name = Column(String, nullable=False)
+    email = Column(String, nullable=True, unique=True)
+    telegram_id = Column(Integer, nullable=True, unique=True)
+    is_active = Column(Boolean, default=True)
+    role = Column(String, default="member")
+    created_at = Column(DateTime, server_default=func.now())
+    hashed_password = Column(String, nullable=False)
