@@ -6,11 +6,11 @@ from core.security import hash_password
 
 
 
-async def user_register_by_telegram(db: AsyncSession, user: UserCreateTelegram ):
+async def telegram_auth(db: AsyncSession, user: UserCreateTelegram ):
     result = await db.execute(select(User).where(User.telegram_id == user.telegram_id))
     existing_user = result.scalar_one_or_none()
     if existing_user:
-        return None
+        return existing_user
     db_user = User(
         telegram_id=user.telegram_id,
         name=user.name,

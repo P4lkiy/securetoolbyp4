@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Depends, HTTPException
 from fastapi.security import OAuth2PasswordRequestForm
-from .service import delete_user, user_register_by_admin,get_users, user_register_by_telegram, get_user_by_email, get_user_by_id, get_user_by_telegramid
-from .schemas import Token, UserResponse, UserCreateAdmin, UserCreateTelegram
+from .service import delete_user, user_register_by_admin,get_users, telegram_auth, get_user_by_email, get_user_by_id, get_user_by_telegramid
+from .schemas import Token, UserResponse, UserCreateAdmin, UserCreateTelegram, TelegramLogin
 from sqlalchemy.ext.asyncio import AsyncSession
 from core.dependencies import get_db, get_current_owner
 from core.security import verify_password, create_access_token
@@ -18,11 +18,10 @@ async def user_registration_for_admin(user: UserCreateAdmin, db: AsyncSession = 
 
 
 @router.post("/register/telegram",  response_model=UserResponse, status_code=201)
-async def user_registration_by_telegram(user: UserCreateTelegram, db: AsyncSession = Depends(get_db)):
-    db_user = await user_register_by_telegram(user=user, db=db)
-    if not db_user:
-        raise HTTPException(status_code=400, detail="Tg id already ecsist in the database")
-    return db_user
+async def user_auth_by_telegram(user: UserCreateTelegram, db: AsyncSession = Depends(get_db)):
+    db_user = await telegram_auth(user=user, db=db)
+    token = create_access_token(user_id=db_user.id, expires_delta=5256000)
+    return {"access_token": token, "token_type":"bearer"}
     
 
 @router.post("/login", response_model=Token)
@@ -34,6 +33,7 @@ async def user_login(form_data: OAuth2PasswordRequestForm = Depends(), db: Async
         raise HTTPException(status_code=401, detail="Email or password is not correct")
     token = create_access_token(user_id=db_user.id)
     return {"access_token": token, "token_type":"bearer"}
+
 
 
 @router.get("/user/{user_id}")

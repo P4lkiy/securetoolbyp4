@@ -8,6 +8,6 @@ class MonitoringSession(Base):
     id = Column(Integer, primary_key=True, index=True)
     is_active = Column(Boolean, default=True)
     activated_by = Column(Integer, ForeignKey("users.id"), nullable=False)
-    activated_at = Column(DateTime, server_default=func.now())
+    activated_at = Column(DateTime(timezone=True), server_default=func.now())
     deactivated_by = Column(Integer, ForeignKey("users.id"), nullable=True)
-    deactivated_at = Column(DateTime, nullable=True) 
+    deactivated_at = Column(DateTime(timezone=True), nullable=True) 

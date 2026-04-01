@@ -10,6 +10,6 @@ class User(Base):
     telegram_id = Column(Integer, nullable=True, unique=True)
     is_active = Column(Boolean, default=True)
     role = Column(String, default="member")
-    created_at = Column(DateTime, server_default=func.now())
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
     hashed_password = Column(String, nullable=False)
     telegram_nickname = Column(String, nullable=True, unique=True)

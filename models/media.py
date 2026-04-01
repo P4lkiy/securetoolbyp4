@@ -8,5 +8,5 @@ class Media(Base):
     id = Column(Integer, primary_key=True, index=True)
     event_id = Column(Integer, ForeignKey("events.id"), nullable=False)
     type = Column(String, nullable=False, )
-    created_at = Column(DateTime, server_default=func.now())
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
     url = Column(String, nullable=False, unique=True)

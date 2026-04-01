@@ -9,5 +9,5 @@ class Event(Base):
     device_id = Column(Integer, ForeignKey("devices.id") ,nullable=False)
     is_confirmed = Column(Boolean, nullable=False, default=False)
     confirmed_by = Column(Integer, ForeignKey("users.id"), nullable=True)
-    created_at = Column(DateTime, server_default=func.now())
-    confirmed_at = Column(DateTime, nullable=True)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    confirmed_at = Column(DateTime(timezone=True), nullable=True)
