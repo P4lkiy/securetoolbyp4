@@ -12,3 +12,4 @@ class User(Base):
     role = Column(String, default="member")
     created_at = Column(DateTime, server_default=func.now())
     hashed_password = Column(String, nullable=False)
+    telegram_nickname = Column(String, nullable=True, unique=True)

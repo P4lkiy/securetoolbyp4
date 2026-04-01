@@ -23,3 +23,8 @@ async def get_current_user(token: str = Depends(oauth2_schema), db: AsyncSession
     if not user:
         raise HTTPException(status_code=401, detail="User didnt found")
     return user
+
+async def get_current_owner(current_user = Depends(get_current_user)):
+    if current_user.role != "owner":
+        raise HTTPException(status_code=403, detail="Access denied — owner only")
+    return current_user
