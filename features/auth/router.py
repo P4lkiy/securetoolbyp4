@@ -1,12 +1,12 @@
 from fastapi import APIRouter, Depends, HTTPException
 from fastapi.security import OAuth2PasswordRequestForm
-from .service import user_register_by_admin, user_register_by_telegram, get_user_by_email, get_user_by_id, get_user_by_telegramid
+from .service import delete_user, user_register_by_admin,get_users, user_register_by_telegram, get_user_by_email, get_user_by_id, get_user_by_telegramid
 from .schemas import Token, UserResponse, UserCreateAdmin, UserCreateTelegram
 from sqlalchemy.ext.asyncio import AsyncSession
 from core.dependencies import get_db, get_current_owner
 from core.security import verify_password, create_access_token
 
-router = APIRouter(prefix="/auth")
+router = APIRouter(prefix="/auth", tags=["Auth"])
 
 @router.post("/register/admin",  response_model=UserResponse, status_code=201)
 async def user_registration_for_admin(user: UserCreateAdmin, db: AsyncSession = Depends(get_db)):
@@ -49,3 +49,14 @@ async def user_by_telegram_id_get(telegram_id: int, db: AsyncSession = Depends(g
     if not user:
         raise HTTPException(status_code=404, detail="User didnt found, or you are not owner")
     return user
+
+@router.get("/users")
+async def users_get( db: AsyncSession = Depends(get_db), owner = Depends(get_current_owner)):
+    return await get_users(db=db)
+
+@router.delete("/user/{user_id}")
+async def user_delete(user_id: int, db: AsyncSession = Depends(get_db), owner = Depends(get_current_owner)):
+    user = await delete_user(db=db, user_id=user_id)
+    if not user:
+        raise HTTPException(status_code=404, detail="User didnt found, or you are not a owner")
+    return {"messege":"Deleted"}
