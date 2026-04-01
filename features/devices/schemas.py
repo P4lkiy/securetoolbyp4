@@ -9,6 +9,7 @@ class DeviceResponse(BaseModel):
 
     id: int
     name: str
+    token: str
     is_online: bool
     last_seen: datetime
     created_at: datetime
