@@ -64,3 +64,9 @@ async def delete_user(db: AsyncSession, user_id: int):
     await db.delete(user)
     await db.commit()
     return True
+
+async def get_users_with_telegram(db: AsyncSession):
+    result = await db.execute(
+        select(User).where(User.telegram_id != None)
+    )
+    return result.scalars().all()

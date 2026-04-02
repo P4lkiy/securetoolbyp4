@@ -1,15 +1,25 @@
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Request
 from .schemas import EventConfirm, EventResponse, EventCreate
 from .service import create_event, confirm_event, get_events, get_event_by_id, delete_old_events
 from sqlalchemy.ext.asyncio import AsyncSession
 from core.dependencies import get_current_owner, get_db, get_current_user, get_current_device
 from models import User, Device
+from features.monitoring.service import get_monitoring_status
 
 router = APIRouter(prefix="/events", tags=["Events"])
 
 @router.post("", response_model=EventResponse, status_code=201)
-async def event_create(event: EventCreate, db: AsyncSession = Depends(get_db), device: Device = Depends(get_current_device)):
-    return await create_event(db=db, event=event, deviceid=device.id)
+async def event_create(request: Request, event: EventCreate, db: AsyncSession = Depends(get_db), device: Device = Depends(get_current_device)):
+    result = await create_event(db=db, event=event, deviceid=device.id)
+    monitoring = await get_monitoring_status(db=db)
+    if monitoring:
+        await request.app.state.redis.enqueue_job(
+            'notify_sensor_event',
+            result.id,
+            1
+        )
+    return result
+
 
 @router.get("")
 async def events_get(db:AsyncSession = Depends(get_db), user = Depends(get_current_user)):

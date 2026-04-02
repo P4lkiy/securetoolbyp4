@@ -17,7 +17,7 @@ async def user_registration_for_admin(user: UserCreateAdmin, db: AsyncSession = 
 
 
 
-@router.post("/register/telegram",  response_model=UserResponse, status_code=201)
+@router.post("/register/telegram",  response_model=Token, status_code=201)
 async def user_auth_by_telegram(user: UserCreateTelegram, db: AsyncSession = Depends(get_db)):
     db_user = await telegram_auth(user=user, db=db)
     token = create_access_token(user_id=db_user.id, expires_delta=5256000)

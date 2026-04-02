@@ -1,7 +1,7 @@
 from models import Event
 from .schemas import EventCreate, EventConfirm, EventResponse
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select, delete
+from sqlalchemy import select, delete, update
 from datetime import datetime, timezone, timedelta
 
 async def create_event(db: AsyncSession, event: EventCreate, deviceid:int):
@@ -28,11 +28,16 @@ async def confirm_event(db:AsyncSession, user_id: int, event_id:int):
     event = result.scalar_one_or_none()
     if not event:
         return None
-    event.confirmed_by = user_id
-    event.is_confirmed = True
-    event.confirmed_at = datetime.now(timezone.utc)
+    await db.execute(
+        update(Event)
+        .where(Event.is_confirmed == False)
+        .values(
+            is_confirmed=True,
+            confirmed_by=user_id,
+            confirmed_at=datetime.now(timezone.utc)
+        )
+    )
     await db.commit()
-    await db.refresh(event)
     return event
 
 async def delete_old_events(db:AsyncSession):
